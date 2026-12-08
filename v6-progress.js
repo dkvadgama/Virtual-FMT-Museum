@@ -7,8 +7,8 @@ const safeRead=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"answers"
 let record=safeRead();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(record))}catch(e){console.warn('Local progress could not be saved',e)}};
 const updateProgress=()=>{const vals=Object.values(record.answers||{}),correct=vals.filter(x=>x.correct).length;$('#progress-attempted').textContent=vals.length;$('#progress-correct').textContent=correct;$('#progress-percent').textContent=(vals.length?Math.round(correct/vals.length*100):0)+'%'};
-// Record answers from the 250-station navigator without collecting names or identifiers.
-document.addEventListener('click',e=>{const b=e.target.closest('#spotter-options [data-i]');if(!b)return;const label=$('#spotter-count')?.textContent||'';const m=label.match(/STATION\s+(\d+)/);if(!m)return;const n=Number(m[1])-1,s=bank[n];if(!s)return;record.answers[n]={correct:Number(b.dataset.i)===s.a,domain:s.domain,updatedAt:new Date().toISOString()};save();updateProgress();});
+// Capture the answer before the navigator replaces its option buttons.
+document.addEventListener('click',e=>{const b=e.target.closest('#spotter-options [data-i]');if(!b)return;const label=$('#spotter-count')?.textContent||'';const m=label.match(/STATION\s+(\d+)/);if(!m)return;const n=Number(m[1])-1,s=bank[n];if(!s)return;record.answers[n]={correct:Number(b.dataset.i)===s.a,domain:s.domain,updatedAt:new Date().toISOString()};save();updateProgress();}, {capture:true});
 // Configure topic selector.
 const domains=[...new Set(bank.map(x=>x.domain))].sort();domains.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;$('#paper-domain').appendChild(o)});
 // Detach V5 event handlers before attaching the configurable assessment engine.

@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -9,7 +9,17 @@ if (canvas) {
   scene.background = new THREE.Color('#e8f0ec');
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
   camera.position.set(0, 0.2, 7.2);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  } catch {
+    loading.textContent = 'WebGL is unavailable here. Use the osteology photo gallery to review the specimens.';
+    document.querySelectorAll('#specimen-select, #rotate-reset, #rotate-toggle').forEach(control => { control.disabled = true; });
+  }
+  if (renderer) initExplorer(renderer, scene, camera);
+}
+
+function initExplorer(renderer, scene, camera) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
@@ -73,9 +83,9 @@ if (canvas) {
     return g;
   }
   const models={
-    skull:{title:'Human skull',description:'Open-access 3D skull model with cranial vault, facial skeleton and hinged mandible. Rotate to inspect the specimen from different aspects.',landmarks:['Frontal bone','Parietal bones','Temporal bones','Orbits','Nasal aperture','Zygomatic arches','Mandible'],url:'https://cdn.3dassets.dev/assets/38938/v1/model.glb',build:makeSkull,source:'Skull With Jaw – Human Anatomy and Education Kit; CC0 1.0 Universal.',sourceUrl:'https://3dassets.dev/assets/human-anatomy-and-education-kit-skull-with-jaw-f8a2f789'},
-    pelvis:{title:'Human pelvis',description:'Open-access 3D adult pelvis model showing the hip bones and sacrum. Use it to review pelvic orientation and major morphological regions.',landmarks:['Iliac wings','Acetabula','Obturator foramina','Pubic symphysis','Sacrum','Greater sciatic notches'],url:'https://cdn.3dassets.dev/assets/38940/v1/model.glb',build:makePelvis,source:'Pelvis – Human Anatomy and Education Kit; CC0 1.0 Universal.',sourceUrl:'https://3dassets.dev/assets/human-anatomy-and-education-kit-pelvis-9560fc48'},
-    femur:{title:'Femur',description:'Open-access 3D adult femur model showing the head, neck, shaft and distal condyles.',landmarks:['Head','Fovea capitis','Neck','Greater trochanter','Lesser trochanter','Shaft','Medial and lateral condyles'],url:'https://cdn.3dassets.dev/assets/38944/v1/model.glb',build:makeFemur,source:'Femur – Human Anatomy and Education Kit; CC0 1.0 Universal.',sourceUrl:'https://3dassets.dev/assets/human-anatomy-and-education-kit-femur-e326b7f6'}
+    skull:{title:'Human skull',description:'Open-access 3D skull model with cranial vault, facial skeleton and hinged mandible. Rotate to inspect the specimen from different aspects.',landmarks:['Frontal bone','Parietal bones','Temporal bones','Orbits','Nasal aperture','Zygomatic arches','Mandible'],url:'./vendor/three/models/skull.glb',build:makeSkull,source:'Skull With Jaw – Human Anatomy and Education Kit; CC0 1.0 Universal.',sourceUrl:'https://3dassets.dev/assets/human-anatomy-and-education-kit-skull-with-jaw-f8a2f789'},
+    pelvis:{title:'Human pelvis',description:'Open-access 3D adult pelvis model showing the hip bones and sacrum. Use it to review pelvic orientation and major morphological regions.',landmarks:['Iliac wings','Acetabula','Obturator foramina','Pubic symphysis','Sacrum','Greater sciatic notches'],url:'./vendor/three/models/pelvis.glb',build:makePelvis,source:'Pelvis – Human Anatomy and Education Kit; CC0 1.0 Universal.',sourceUrl:'https://3dassets.dev/assets/human-anatomy-and-education-kit-pelvis-9560fc48'},
+    femur:{title:'Femur',description:'Open-access 3D adult femur model showing the head, neck, shaft and distal condyles.',landmarks:['Head','Fovea capitis','Neck','Greater trochanter','Lesser trochanter','Shaft','Medial and lateral condyles'],url:'./vendor/three/models/femur.glb',build:makeFemur,source:'Femur – Human Anatomy and Education Kit; CC0 1.0 Universal.',sourceUrl:'https://3dassets.dev/assets/human-anatomy-and-education-kit-femur-e326b7f6'}
   };
   let current='skull';
   function loadModel(name){
@@ -95,9 +105,9 @@ if (canvas) {
       if(loading)loading.style.display='none';
     }, undefined, (error)=>{
       if(request!==loadSequence)return;
-      console.error('3D model failed to load',error);
+      console.warn('3D asset could not be loaded', error);
       const fallback=info.build(); specimen.add(fallback);
-      if(loading){loading.textContent='External 3D model unavailable. Showing schematic fallback.';loading.style.display='grid';}
+      if(loading){loading.textContent='External 3D model unavailable. Showing schematic model.';loading.style.display='grid';}
     });
   }
   function resize(){const w=canvas.clientWidth||640,h=canvas.clientHeight||420;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
@@ -105,5 +115,14 @@ if (canvas) {
   let auto=false; document.querySelector('#specimen-select').addEventListener('change',e=>loadModel(e.target.value));
   document.querySelector('#rotate-reset').addEventListener('click',()=>{loadModel(current);});
   document.querySelector('#rotate-toggle').addEventListener('click',e=>{auto=!auto;e.currentTarget.textContent=`Auto-rotate: ${auto?'on':'off'}`;e.currentTarget.setAttribute('aria-pressed',String(auto));});
-  function animate(){requestAnimationFrame(animate);if(auto)specimen.rotation.y+=.003;controls.update();renderer.render(scene,camera);} animate();
+  let canvasVisible = false;
+  const visibility = new IntersectionObserver(entries => { canvasVisible = entries[0].isIntersecting; });
+  visibility.observe(canvas);
+  function animate() {
+    if (!canvasVisible) return;
+    if (auto) specimen.rotation.y += 0.003;
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  renderer.setAnimationLoop(animate);
 }
