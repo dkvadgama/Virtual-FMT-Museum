@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#112d35">
+<meta name="description" content="Open-access museum of forensic medicine and toxicology for MBBS students at Government Medical College, Bhavnagar.">
+<title>Virtual FMT Museum | GMC Bhavnagar</title>
+<link rel="stylesheet" href="museum.css">
+<script defer src="gallery-media.js"></script>
+<script defer src="gallery-data.js"></script>
+<script defer src="museum.js"></script>
+</head>
+<body>
+<a class="skip" href="#gallery">Skip to exhibits</a>
+<header class="masthead">
+  <div class="wrap">
+    <p>Government Medical College, Bhavnagar</p>
+    <h1>Virtual FMT Museum</h1>
+    <p>Forensic medicine and toxicology for MBBS students</p>
+  </div>
+</header>
+<main class="wrap" id="gallery" tabindex="-1">
+  <nav id="galleries" aria-label="Museum galleries">
+    <a href="#weapons">Weapons</a>
+    <a href="#xrays">X-rays &amp; age</a>
+    <a href="#poisons">Poisons</a>
+    <a href="#specimens">Specimens</a>
+    <a href="#injuries">Injury photos</a>
+  </nav>
+  <section aria-labelledby="gallery-title">
+    <div class="gallery-head">
+      <div><h2 id="gallery-title"></h2><p id="gallery-summary"></p></div>
+      <label class="search">Find an exhibit
+        <input id="search" type="search" placeholder="Search titles and findings">
+      </label>
+    </div>
+    <div id="gallery-guide"></div>
+    <div class="results">
+      <p id="result-count" aria-live="polite"></p>
+      <label><input type="checkbox" id="clinical-toggle"> Show graphic medical photographs</label>
+    </div>
+    <div class="cards" id="exhibit-grid"></div>
+    <noscript>Enable JavaScript to browse the museum exhibits.</noscript>
+  </section>
+</main>
+<footer class="wrap"><p>Open guest access · Teaching use · Version 11</p><a href="MEDIA_CREDITS.md">Image credits</a></footer>
+<dialog id="exhibit-dialog" aria-labelledby="detail-title">
+  <div class="dialog-head">
+    <h2 id="detail-title"></h2>
+    <form method="dialog"><button id="close-dialog" aria-label="Close exhibit" autofocus>Close</button></form>
+  </div>
+  <div id="detail-body"></div>
+</dialog>
+</body>
+</html>
