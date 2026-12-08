@@ -105,3 +105,6 @@ The faculty panel is a local configuration utility, not authenticated faculty ac
 The landing access screen offers **Continue as Guest** without registration or personal details. Guest mode allows access to the public learning material and formative activities. The guest-session flag is held in the current browser tab's `sessionStorage`; learning progress remains browser-local and is not transmitted to an institutional server.
 
 This is a static-site guest entry experience only. It is not authentication or secure authorization and must not be used to protect restricted content. Student/faculty login, role-based permissions, central records and audit trails are not implemented. These require an institutionally approved backend and security review.
+
+## Version 8.0 visual update
+See `RELEASE_NOTES_V8.md`. The added forensic anthropology image is AI-generated for educational illustration only; it is not an actual specimen or forensic case photograph. Authentic clinical/forensic images should be added only after institutional approval and verification of consent, lawful authority, privacy and licensing.
